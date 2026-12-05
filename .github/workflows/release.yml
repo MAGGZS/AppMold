@@ -1,0 +1,40 @@
+name: Release
+
+# Push a tag like v1.0.1 to build the Windows .exe files and publish them
+# as a GitHub Release. The tag must match "version" in package.json.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - name: Build installer and portable .exe
+        run: npm run dist -- --publish never
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: false
+      - name: Keep the .exe files as a workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: AppMold-windows
+          path: dist/*.exe
+      - name: Publish GitHub Release
+        if: github.ref_type == 'tag'
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            dist/*.exe
+            dist/*.blockmap

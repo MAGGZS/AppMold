@@ -1,0 +1,604 @@
+:root {
+  --fonte: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI Variable Text', 'Segoe UI', system-ui, Roboto, sans-serif;
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: transparent;
+  font-family: var(--fonte);
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: default;
+}
+
+#raiz {
+  position: absolute;
+  inset: 0;
+}
+
+/* ---------- frame window ---------- */
+
+.palco {
+  position: absolute;
+  inset: 0;
+}
+
+.sombra {
+  position: absolute;
+  inset: 0;
+  filter: drop-shadow(0 18px 22px rgba(0, 0, 0, 0.32)) drop-shadow(0 4px 6px rgba(0, 0, 0, 0.22));
+  transition: opacity 120ms ease-out;
+}
+
+.giro {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform-origin: 50% 50%;
+}
+
+.giro.animando {
+  transition: transform 300ms cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.giro svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.flash {
+  position: absolute;
+  pointer-events: none;
+  border-radius: 999px;
+  box-shadow: 0 0 0 0 rgba(255, 255, 255, 0);
+  transition: box-shadow 260ms ease-out;
+}
+
+.flash.ativo {
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.85), 0 0 24px 6px rgba(255, 255, 255, 0.4);
+  transition: none;
+}
+
+.arrasto {
+  position: absolute;
+  -webkit-app-region: drag;
+  app-region: drag;
+}
+
+.fechar {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  margin: -12px 0 0 -12px;
+  border: 0;
+  padding: 0;
+  border-radius: 50%;
+  background: rgba(28, 28, 30, 0.55);
+  box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.28), 0 2px 6px rgba(0, 0, 0, 0.25);
+  backdrop-filter: blur(8px);
+  opacity: 0.45;
+  transition: opacity 140ms ease-out, background 140ms ease-out;
+  -webkit-app-region: no-drag;
+  app-region: no-drag;
+  display: grid;
+  place-items: center;
+  cursor: default;
+}
+
+.fechar:hover {
+  opacity: 1;
+  background: rgba(28, 28, 30, 0.9);
+}
+
+.fechar:active {
+  background: rgba(200, 40, 40, 0.95);
+}
+
+.fechar svg {
+  width: 10px;
+  height: 10px;
+}
+
+/* ---------- resize handles ---------- */
+
+.alca {
+  position: absolute;
+  -webkit-app-region: no-drag;
+  app-region: no-drag;
+  touch-action: none;
+}
+
+.alca-n,
+.alca-s {
+  cursor: ns-resize;
+}
+
+.alca-e,
+.alca-w {
+  cursor: ew-resize;
+}
+
+.alca-nw,
+.alca-se {
+  cursor: nwse-resize;
+}
+
+.alca-ne,
+.alca-sw {
+  cursor: nesw-resize;
+}
+
+/* Hover hint: a faint L bracket on the outer corner. */
+.alca-nw::after,
+.alca-ne::after,
+.alca-sw::after,
+.alca-se::after {
+  content: '';
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border: 0 solid rgba(255, 255, 255, 0.55);
+  opacity: 0;
+  transition: opacity 120ms ease-out;
+  filter: drop-shadow(0 0 1px rgba(0, 0, 0, 0.6));
+}
+
+.alca-nw::after { left: 2px; top: 2px; border-left-width: 2px; border-top-width: 2px; border-top-left-radius: 4px; }
+.alca-ne::after { right: 2px; top: 2px; border-right-width: 2px; border-top-width: 2px; border-top-right-radius: 4px; }
+.alca-sw::after { left: 2px; bottom: 2px; border-left-width: 2px; border-bottom-width: 2px; border-bottom-left-radius: 4px; }
+.alca-se::after { right: 2px; bottom: 2px; border-right-width: 2px; border-bottom-width: 2px; border-bottom-right-radius: 4px; }
+
+.alca:hover::after,
+body.redimensionando .alca::after {
+  opacity: 1;
+}
+
+/* Keep the resize cursor while the pointer races ahead of the shrinking frame. */
+body.redimensionando,
+body.redimensionando * {
+  cursor: inherit !important;
+}
+
+body.redimensionando[data-borda='n'],
+body.redimensionando[data-borda='s'] {
+  cursor: ns-resize;
+}
+
+body.redimensionando[data-borda='e'],
+body.redimensionando[data-borda='w'] {
+  cursor: ew-resize;
+}
+
+body.redimensionando[data-borda='nw'],
+body.redimensionando[data-borda='se'] {
+  cursor: nwse-resize;
+}
+
+body.redimensionando[data-borda='ne'],
+body.redimensionando[data-borda='sw'] {
+  cursor: nesw-resize;
+}
+
+/* ---------- status bar & cutout ---------- */
+
+.status {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  font-family: var(--fonte);
+  color: #fff;
+}
+
+.status.escuro {
+  color: #000;
+}
+
+.status .hora {
+  position: absolute;
+  font-weight: 600;
+  letter-spacing: -0.2px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.status .icones {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.recorte {
+  position: absolute;
+  background: #000;
+}
+
+.recorte.furo {
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px #111, inset 0 0 3px 2px rgba(40, 50, 90, 0.45);
+}
+
+.recorte.ilha {
+  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.04);
+}
+
+.recorte .lente {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #26304a 0, #0a0d16 55%, #050507 100%);
+}
+
+/* ---------- home indicator ---------- */
+
+.home {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+}
+
+.home .barra {
+  border-radius: 999px;
+  background: #fff;
+  transition: background 200ms;
+}
+
+.home.escuro .barra {
+  background: #000;
+}
+
+/* ---------- screen overlay (home, address bar, error) ---------- */
+
+.tela {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  overflow: hidden;
+  color: #fff;
+  font-family: var(--fonte);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.tela.inicio.ios {
+  background:
+    radial-gradient(120% 70% at 15% 10%, rgba(88, 86, 214, 0.55) 0, transparent 60%),
+    radial-gradient(90% 60% at 95% 40%, rgba(255, 55, 95, 0.32) 0, transparent 65%),
+    radial-gradient(120% 80% at 50% 110%, rgba(10, 132, 255, 0.45) 0, transparent 60%),
+    linear-gradient(180deg, #0b0b1a 0%, #111028 45%, #07070f 100%);
+}
+
+.tela.inicio.android {
+  background:
+    radial-gradient(110% 70% at 10% 0%, rgba(103, 80, 164, 0.5) 0, transparent 60%),
+    radial-gradient(100% 70% at 100% 100%, rgba(56, 142, 120, 0.45) 0, transparent 60%),
+    linear-gradient(180deg, #121016 0%, #17141d 50%, #0e0d11 100%);
+}
+
+.tela.barra {
+  background: rgba(0, 0, 0, 0.42);
+}
+
+.tela.erro {
+  background: #f2f2f7;
+  color: #1c1c1e;
+}
+
+.tela.erro.android {
+  background: #fef7ff;
+  color: #1d1b20;
+}
+
+.bloco {
+  width: 100%;
+  padding: 0 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+}
+
+.campo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.campo input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  font-family: var(--fonte);
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.ios .campo input {
+  height: 46px;
+  border-radius: 23px;
+  padding: 0 18px;
+  font-size: 17px;
+  color: #fff;
+  background: rgba(118, 118, 128, 0.3);
+  backdrop-filter: blur(20px) saturate(160%);
+  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.12);
+}
+
+.ios .campo input::placeholder {
+  color: rgba(235, 235, 245, 0.55);
+}
+
+.ios .campo input:focus {
+  background: rgba(118, 118, 128, 0.42);
+}
+
+.ios .campo button {
+  height: 46px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 23px;
+  font: 600 17px var(--fonte);
+  color: #fff;
+  background: #0a84ff;
+}
+
+.ios .campo button:active {
+  background: #0060df;
+}
+
+.android .campo input {
+  height: 56px;
+  border-radius: 28px;
+  padding: 0 20px;
+  font-size: 16px;
+  color: #e6e0e9;
+  background: #2b2930;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+.android .campo input::placeholder {
+  color: #cac4d0;
+}
+
+.android .campo input:focus {
+  background: #36343b;
+}
+
+.android .campo button {
+  height: 48px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 24px;
+  font: 500 14px var(--fonte);
+  letter-spacing: 0.1px;
+  color: #381e72;
+  background: #d0bcff;
+}
+
+.android .campo button:active {
+  background: #b9a3f0;
+}
+
+.mensagem-erro {
+  min-height: 18px;
+  padding: 0 18px;
+  font-size: 13px;
+  color: #ff6961;
+}
+
+.android .mensagem-erro {
+  color: #f2b8b5;
+}
+
+.carregando-txt {
+  min-height: 18px;
+  padding: 0 18px;
+  font-size: 13px;
+  color: rgba(235, 235, 245, 0.6);
+}
+
+.recentes {
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.ios .recentes {
+  background: rgba(30, 30, 34, 0.55);
+  backdrop-filter: blur(20px);
+  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.08);
+}
+
+.android .recentes {
+  background: #211f26;
+  border-radius: 20px;
+}
+
+.recentes li {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.recentes li + li {
+  border-top: 0.5px solid rgba(255, 255, 255, 0.1);
+}
+
+.recentes .url {
+  flex: 1;
+  min-width: 0;
+  padding: 0 0 0 16px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: 15px var(--fonte);
+  text-align: left;
+  height: 44px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.recentes .url:active {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.recentes .remover {
+  width: 40px;
+  height: 44px;
+  border: 0;
+  background: none;
+  color: rgba(235, 235, 245, 0.45);
+  display: grid;
+  place-items: center;
+}
+
+.recentes .remover:hover {
+  color: rgba(235, 235, 245, 0.9);
+}
+
+.titulo-recentes {
+  margin: 10px 0 0 16px;
+  font-size: 13px;
+  color: rgba(235, 235, 245, 0.55);
+}
+
+.marca {
+  position: absolute;
+  bottom: 54px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 12px;
+  color: rgba(235, 235, 245, 0.35);
+  letter-spacing: 0.2px;
+}
+
+/* error page */
+
+.erro .conteudo {
+  width: 100%;
+  padding: 0 32px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+}
+
+.erro .icone {
+  width: 56px;
+  height: 56px;
+  margin-bottom: 6px;
+  color: #8e8e93;
+}
+
+.erro h1 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.25;
+  word-break: break-word;
+}
+
+.erro p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.4;
+  color: #6c6c70;
+}
+
+.erro .acoes {
+  margin-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  max-width: 280px;
+}
+
+.erro .acoes button {
+  height: 46px;
+  border: 0;
+  border-radius: 23px;
+  font: 600 16px var(--fonte);
+}
+
+.erro .acoes .primario {
+  background: #007aff;
+  color: #fff;
+}
+
+.erro .acoes .secundario {
+  background: rgba(120, 120, 128, 0.16);
+  color: #007aff;
+}
+
+.erro.android .acoes .primario {
+  background: #6750a4;
+  border-radius: 20px;
+  font-weight: 500;
+}
+
+.erro.android .acoes .secundario {
+  background: transparent;
+  color: #6750a4;
+  box-shadow: inset 0 0 0 1px #79747e;
+  border-radius: 20px;
+  font-weight: 500;
+}
+
+.erro .auto {
+  font-size: 13px;
+  color: #8e8e93;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.giratorio {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  animation: girar 0.8s linear infinite;
+}
+
+@keyframes girar {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .giro.animando,
+  .sombra,
+  .flash,
+  .home .barra {
+    transition: none !important;
+  }
+  .giratorio {
+    animation: none;
+  }
+}
