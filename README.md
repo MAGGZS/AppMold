@@ -1,4 +1,16 @@
-# AppMold
+<p align="center">
+  <img src="assets/logo.svg" alt="AppMold" width="360">
+</p>
+
+<p align="center">
+  <a href="https://github.com/MAGGZS/AppMold/releases/latest"><img alt="Download" src="https://img.shields.io/github/v/release/MAGGZS/AppMold?label=download&color=2f6bff"></a>
+  <a href="https://github.com/MAGGZS/AppMold/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/MAGGZS/AppMold/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-0a1033"></a>
+</p>
+
+<p align="center">
+  <img src="assets/banner.svg" alt="your site, on a real phone. A floating phone simulator for Windows, now a Claude Code plugin." width="100%">
+</p>
 
 A phone that floats on your desktop to test websites and web apps. The window has the exact shape of a real device (iPhone 16 by default): drawn frame, no title bar, transparent background. Any URL runs inside the screen (production, preview or `http://localhost:port`) with the device's viewport, pixel density, touch input and user agent. It is a real Chromium browser, so Vite/Next HMR works as usual.
 
@@ -10,6 +22,56 @@ Get the latest build from the [Releases page](https://github.com/MAGGZS/AppMold/
 - `AppMold-<version>-portatil.exe`: portable, runs without installing.
 
 The builds are not code-signed, so Windows SmartScreen may show "Windows protected your PC". Click **More info** and then **Run anyway**.
+
+## Claude Code plugin
+
+<p align="center">
+  <img src="assets/plugin-flow.svg" alt="Run /appmold:preview, AppMold opens your dev server on a phone, Claude reads the capture and fixes the layout." width="100%">
+</p>
+
+The plugin gives Claude Code a `preview` skill. Claude finds your dev server (or starts it), opens it in AppMold, captures the phone screen and reads it, so it can tell you what breaks on mobile and fix it. The phone window stays open on your desktop.
+
+Install AppMold first (see Download above), then in Claude Code:
+
+```
+/plugin marketplace add MAGGZS/AppMold
+/plugin install appmold@appmold
+```
+
+Use it by asking ("how does this look on an iPhone SE?") or with the command:
+
+```
+/appmold:preview
+/appmold:preview localhost:3000/pricing pixel-9 landscape
+```
+
+The skill is Windows only for now. It lives in [plugin/skills/preview](plugin/skills/preview).
+
+## Command line and links
+
+AppMold accepts what to open on the command line. If it is already running, the request goes to the open window.
+
+```powershell
+AppMold.exe --url localhost:5173 --device iphone-se-3 --landscape
+AppMold.exe --url localhost:5173 --capture C:\temp\mobile.png --wait 1500
+```
+
+| Option | Meaning |
+| --- | --- |
+| `--url <address>` | Page to open, same rules as the address field |
+| `--device <id>` | `iphone-16`, `iphone-16-plus`, `iphone-16-pro`, `iphone-16-pro-max`, `iphone-se-3`, `galaxy-s24`, `pixel-9`, `android-compacto` |
+| `--landscape`, `--portrait` | Orientation |
+| `--capture <file.png>` | After the page loads, save the screen (viewport × DPR) to this absolute path. On failure `<file.png>.error.txt` holds the reason |
+| `--wait <ms>` | Extra delay before the capture (max 30000) |
+| `--exit` | Quit after the capture (first launch only) |
+
+The installer also registers `appmold://` links, for example `appmold://open?url=localhost:5173&device=pixel-9&rotation=landscape`. Links can only open pages; they cannot capture or write files.
+
+## Devices
+
+<p align="center">
+  <img src="assets/devices.svg" alt="iPhone 16, 16 Plus, 16 Pro, 16 Pro Max, SE, Galaxy S24, Pixel 9 and a compact Android." width="100%">
+</p>
 
 ## Run from source
 
@@ -31,7 +93,7 @@ Output goes to `dist/`: `AppMold-<version>-instalador.exe` (NSIS) and `AppMold-<
 ## Tests
 
 ```powershell
-npm test           # Vitest: URL normalization, catalog, scale fit, window position
+npm test           # Vitest: URL normalization, catalog, scale fit, window position, command line
 npm run test:e2e   # Playwright for Electron: criteria 1, 3, 4, 5, 6, 8 and 10
 ```
 
@@ -96,7 +158,7 @@ The SVG frame is generated from these numbers. Cite the source of the measuremen
 - **Touch.** The mouse becomes a single touch point. Pinch and multi-touch gestures cannot be produced.
 - **Out of scope.** Native apps (APK/IPA), camera, GPS, push notifications and sensors.
 
-AppMold makes no network calls of its own and has no telemetry. The frames are original drawings: they use no images, logos or trademarks of Apple, Samsung or Google.
+AppMold makes no network calls of its own and has no telemetry. The frames and the images in `assets/` are original drawings: they use no images, logos or trademarks of Apple, Samsung or Google.
 
 ## Contributing
 

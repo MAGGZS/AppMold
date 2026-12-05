@@ -13,11 +13,12 @@ import {
   type WebContents,
   type WebPreferences
 } from 'electron'
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { existsSync, mkdirSync, renameSync, rmSync, writeFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
 import { buscarAparelho, buscarCor } from '../aparelhos/catalogo'
 import type { Aparelho } from '../aparelhos/tipos'
 import { motivoErro } from '../comum/erros'
+import type { Pedido } from '../comum/linha-comando'
 import type { Animacao, EstadoTela, InfoErro, Modo, Papel, Preferencias } from '../comum/estado'
 import { calcularLayout, escalaPorArrasto, escalaQueCabe, pontoClicavel, proximaEscala, type Borda, type Layout, type Rect } from '../comum/layout'
 import { areaDoAparelho, limitarNaArea, manterCentro, restaurarPosicao, type Ponto } from '../comum/posicao'
@@ -798,18 +799,71 @@ export class AppMold {
     else wc.openDevTools({ mode: 'detach', activate: true })
   }
 
+  /** Screen only, at real resolution (viewport x DPR). */
+  private async gerarPng(): Promise<Buffer> {
+    let png = await capturarTela(this.site.webContents, this.aparelho, this.layout)
+    let img = nativeImage.createFromBuffer(png)
+    const w = Math.round(this.layout.viewport.width * this.aparelho.deviceScaleFactor)
+    const h = Math.round(this.layout.viewport.height * this.aparelho.deviceScaleFactor)
+    const s = img.getSize()
+    if (s.width !== w || s.height !== h) {
+      img = img.resize({ width: w, height: h, quality: 'best' })
+      png = img.toPNG()
+    }
+    return png
+  }
+
+  // ---------- command line / appmold:// ----------
+
+  /** Applies a request that arrived after the window exists (second launch or link). */
+  async aplicarPedido(p: Pedido): Promise<void> {
+    if (this.win.isMinimized()) this.win.restore()
+    this.win.show()
+    this.win.focus()
+    if (p.aparelho && p.aparelho !== this.aparelho.id) await this.trocarAparelho(p.aparelho)
+    if (p.rotacao && p.rotacao !== this.prefs.rotacao) await this.girar()
+    if (p.url) {
+      this.prefs.recentes = adicionarRecente(this.prefs.recentes, p.url)
+      this.salvar()
+      this.navegar(p.url)
+    }
+    if (p.captura) await this.capturarPara(p.captura, p.espera)
+  }
+
+  /**
+   * Waits for the page to finish loading, then writes the screen to `destino`.
+   * On failure writes `<destino>.error.txt` instead, so a caller can poll for
+   * either file. Returns true on success.
+   */
+  async capturarPara(destino: string, espera = 800): Promise<boolean> {
+    const erroArq = `${destino}.error.txt`
+    rmSync(erroArq, { force: true })
+    const limite = Date.now() + 30_000
+    while (Date.now() < limite && (this.carregando || this.modo !== 'site')) {
+      await new Promise((r) => setTimeout(r, 200))
+    }
+    try {
+      if (this.modo !== 'site') throw new Error(this.erro ? `${this.erro.motivo}: ${this.erro.url}` : 'Nenhum site aberto.')
+      await new Promise((r) => setTimeout(r, espera))
+      const png = await this.gerarPng()
+      mkdirSync(dirname(destino), { recursive: true })
+      const tmp = `${destino}.tmp`
+      writeFileSync(tmp, png)
+      renameSync(tmp, destino)
+      return true
+    } catch (e) {
+      try {
+        mkdirSync(dirname(destino), { recursive: true })
+        writeFileSync(erroArq, String(e instanceof Error ? e.message : e))
+      } catch {}
+      return false
+    }
+  }
+
   async tirarPrint(): Promise<string | null> {
     if (this.modo !== 'site') return null
     try {
-      let png = await capturarTela(this.site.webContents, this.aparelho, this.layout)
-      let img = nativeImage.createFromBuffer(png)
-      const w = Math.round(this.layout.viewport.width * this.aparelho.deviceScaleFactor)
-      const h = Math.round(this.layout.viewport.height * this.aparelho.deviceScaleFactor)
-      const s = img.getSize()
-      if (s.width !== w || s.height !== h) {
-        img = img.resize({ width: w, height: h, quality: 'best' })
-        png = img.toPNG()
-      }
+      const png = await this.gerarPng()
       const pasta = join(app.getPath('pictures'), 'AppMold')
       mkdirSync(pasta, { recursive: true })
       const carimbo = new Date().toISOString().replace(/[:T]/g, '-').replace(/\..+/, '')

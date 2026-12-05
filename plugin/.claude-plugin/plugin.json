@@ -1,0 +1,13 @@
+{
+  "name": "appmold",
+  "version": "1.1.0",
+  "description": "Opens your project in AppMold, a floating phone simulator, and captures the mobile screen so Claude can check and fix the layout.",
+  "author": {
+    "name": "MAGGZS",
+    "url": "https://github.com/MAGGZS"
+  },
+  "homepage": "https://github.com/MAGGZS/AppMold",
+  "repository": "https://github.com/MAGGZS/AppMold",
+  "license": "MIT",
+  "keywords": ["mobile", "responsive", "preview", "frontend", "simulator"]
+}

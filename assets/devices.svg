@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 420" width="1280" height="420" role="img" aria-label="Eight device frames: iPhone 16, 16 Plus, 16 Pro, 16 Pro Max, SE, Galaxy S24, Pixel 9 and a compact Android, with their CSS viewports.">
+  <defs>
+    <linearGradient id="tela" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5b4fe0"/>
+      <stop offset="1" stop-color="#0a84ff"/>
+    </linearGradient>
+    <style>
+      .f { font-family: 'Inter', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif; }
+      .m { font-family: 'JetBrains Mono', 'Cascadia Code', Consolas, Menlo, monospace; }
+      .n { font-size: 15px; font-weight: 700; fill: #0a1033; }
+      .v { font-size: 12px; fill: #0a1033; fill-opacity: .6; }
+    </style>
+  </defs>
+  <rect width="1280" height="420" rx="24" fill="#f4f1ea"/>
+  <text class="m" x="48" y="56" font-size="14" font-weight="700" fill="#2f6bff">8 DEVICES · EXACT VIEWPORT, DPR AND SAFE AREAS</text>
+
+  <!-- Each phone: body, screen, cutout. Height scale: 0.3 px per CSS px. -->
+  <!-- iPhone 16: 393x852 -->
+  <g transform="translate(60 92)">
+    <rect width="126" height="264" rx="22" fill="#2c2e32"/>
+    <rect x="5" y="5" width="116" height="254" rx="18" fill="url(#tela)"/>
+    <rect x="45" y="12" width="36" height="10" rx="5" fill="#0b0d12"/>
+    <rect x="45" y="249" width="36" height="3" rx="1.5" fill="#fff"/>
+    <text class="f n" x="63" y="290" text-anchor="middle">iPhone 16</text>
+    <text class="m v" x="63" y="308" text-anchor="middle">393×852 @3</text>
+  </g>
+  <!-- iPhone 16 Plus: 430x932 -->
+  <g transform="translate(206 70)">
+    <rect width="137" height="286" rx="24" fill="#5d6fd8"/>
+    <rect x="5" y="5" width="127" height="276" rx="20" fill="url(#tela)"/>
+    <rect x="50" y="12" width="37" height="10" rx="5" fill="#0b0d12"/>
+    <rect x="50" y="271" width="37" height="3" rx="1.5" fill="#fff"/>
+    <text class="f n" x="68" y="312" text-anchor="middle">iPhone 16 Plus</text>
+    <text class="m v" x="68" y="330" text-anchor="middle">430×932 @3</text>
+  </g>
+  <!-- iPhone 16 Pro: 402x874 -->
+  <g transform="translate(363 86)">
+    <rect width="128" height="270" rx="24" fill="#b7afa2"/>
+    <rect x="4" y="4" width="120" height="262" rx="20" fill="url(#tela)"/>
+    <rect x="46" y="11" width="36" height="10" rx="5" fill="#0b0d12"/>
+    <rect x="46" y="256" width="36" height="3" rx="1.5" fill="#fff"/>
+    <text class="f n" x="64" y="296" text-anchor="middle">iPhone 16 Pro</text>
+    <text class="m v" x="64" y="314" text-anchor="middle">402×874 @3</text>
+  </g>
+  <!-- iPhone 16 Pro Max: 440x956 -->
+  <g transform="translate(511 64)">
+    <rect width="140" height="292" rx="26" fill="#3c3b38"/>
+    <rect x="4" y="4" width="132" height="284" rx="22" fill="url(#tela)"/>
+    <rect x="52" y="11" width="36" height="10" rx="5" fill="#0b0d12"/>
+    <rect x="52" y="278" width="36" height="3" rx="1.5" fill="#fff"/>
+    <text class="f n" x="70" y="318" text-anchor="middle">iPhone 16 Pro Max</text>
+    <text class="m v" x="70" y="336" text-anchor="middle">440×956 @3</text>
+  </g>
+  <!-- iPhone SE: 375x667, home button -->
+  <g transform="translate(671 116)">
+    <rect width="122" height="240" rx="18" fill="#23272d"/>
+    <rect x="6" y="30" width="110" height="178" rx="2" fill="url(#tela)"/>
+    <rect x="49" y="14" width="24" height="4" rx="2" fill="#0b0d12"/>
+    <circle cx="61" cy="224" r="10" fill="none" stroke="#4b5058" stroke-width="2"/>
+    <text class="f n" x="61" y="266" text-anchor="middle">iPhone SE</text>
+    <text class="m v" x="61" y="284" text-anchor="middle">375×667 @2</text>
+  </g>
+  <!-- Galaxy S24: 360x780, punch hole -->
+  <g transform="translate(813 102)">
+    <rect width="116" height="254" rx="16" fill="#c4b2de"/>
+    <rect x="4" y="4" width="108" height="246" rx="13" fill="url(#tela)"/>
+    <circle cx="58" cy="15" r="4.5" fill="#0b0d12"/>
+    <rect x="40" y="241" width="36" height="3" rx="1.5" fill="#fff"/>
+    <text class="f n" x="58" y="280" text-anchor="middle">Galaxy S24</text>
+    <text class="m v" x="58" y="298" text-anchor="middle">360×780 @3</text>
+  </g>
+  <!-- Pixel 9: 412x924, punch hole -->
+  <g transform="translate(949 72)">
+    <rect width="130" height="284" rx="26" fill="#e9e2d6"/>
+    <rect x="5" y="5" width="120" height="274" rx="22" fill="url(#tela)"/>
+    <circle cx="65" cy="17" r="4.5" fill="#0b0d12"/>
+    <rect x="47" y="269" width="36" height="3" rx="1.5" fill="#fff"/>
+    <text class="f n" x="65" y="310" text-anchor="middle">Pixel 9</text>
+    <text class="m v" x="65" y="328" text-anchor="middle">412×924 @2.625</text>
+  </g>
+  <!-- Compact Android: 360x640 -->
+  <g transform="translate(1099 126)">
+    <rect width="116" height="230" rx="14" fill="#151618"/>
+    <rect x="5" y="14" width="106" height="194" rx="4" fill="url(#tela)"/>
+    <rect x="40" y="217" width="36" height="3" rx="1.5" fill="#4b5058"/>
+    <text class="f n" x="58" y="256" text-anchor="middle">Compact Android</text>
+    <text class="m v" x="58" y="274" text-anchor="middle">360×640 @2</text>
+  </g>
+</svg>

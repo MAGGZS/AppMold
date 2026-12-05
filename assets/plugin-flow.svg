@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 460" width="1280" height="460" role="img" aria-label="Claude Code plugin flow: run /appmold:preview, AppMold opens your dev server on a phone, Claude reads the capture and fixes the mobile layout.">
+  <defs>
+    <linearGradient id="tela" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5b4fe0"/>
+      <stop offset="1" stop-color="#0a84ff"/>
+    </linearGradient>
+    <marker id="seta" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#7fa4ff"/>
+    </marker>
+    <style>
+      .f { font-family: 'Inter', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif; }
+      .m { font-family: 'JetBrains Mono', 'Cascadia Code', Consolas, Menlo, monospace; }
+    </style>
+  </defs>
+  <rect width="1280" height="460" rx="24" fill="#0a1033"/>
+  <text class="m" x="48" y="56" font-size="14" font-weight="700" fill="#7fa4ff">CLAUDE CODE PLUGIN · /appmold:preview</text>
+
+  <!-- 1. terminal -->
+  <g transform="translate(48 96)">
+    <rect width="420" height="300" rx="16" fill="#111a44" stroke="#2a3a7a"/>
+    <circle cx="24" cy="22" r="6" fill="#ff5f57"/><circle cx="44" cy="22" r="6" fill="#febc2e"/><circle cx="64" cy="22" r="6" fill="#28c840"/>
+    <g class="m" font-size="15">
+      <text x="24" y="76" fill="#7fa4ff">&gt; <tspan fill="#ffffff">/appmold:preview</tspan></text>
+      <text x="24" y="104" fill="#ffffff" fill-opacity=".55">  check the home page on</text>
+      <text x="24" y="126" fill="#ffffff" fill-opacity=".55">  iPhone SE</text>
+      <text x="24" y="168" fill="#28c840">●<tspan fill="#ffffff" fill-opacity=".8"> dev server: localhost:5173</tspan></text>
+      <text x="24" y="196" fill="#28c840">●<tspan fill="#ffffff" fill-opacity=".8"> opened in AppMold</tspan></text>
+      <text x="24" y="224" fill="#28c840">●<tspan fill="#ffffff" fill-opacity=".8"> capture: 750×1334 png</tspan></text>
+      <text x="24" y="264" fill="#febc2e">!<tspan fill="#ffffff"> header overflows by 24px</tspan></text>
+    </g>
+  </g>
+
+  <path d="M488 246 H560" stroke="#7fa4ff" stroke-width="3" fill="none" marker-end="url(#seta)"/>
+
+  <!-- 2. phone -->
+  <g transform="translate(584 84)">
+    <rect width="168" height="330" rx="26" fill="#23272d"/>
+    <rect x="8" y="40" width="152" height="250" rx="3" fill="#f6f3ec"/>
+    <rect x="70" y="20" width="28" height="5" rx="2.5" fill="#0b0d12"/>
+    <circle cx="84" cy="310" r="12" fill="none" stroke="#4b5058" stroke-width="2"/>
+    <!-- mock page with an overflowing header -->
+    <rect x="8" y="40" width="176" height="34" fill="#2f6bff"/>
+    <rect x="160" y="40" width="24" height="34" fill="#ff5f6d" fill-opacity=".85"/>
+    <rect x="20" y="88" width="110" height="12" rx="6" fill="#0a1033"/>
+    <rect x="20" y="108" width="80" height="12" rx="6" fill="#0a1033"/>
+    <rect x="20" y="132" width="128" height="6" rx="3" fill="#0a1033" fill-opacity=".25"/>
+    <rect x="20" y="144" width="100" height="6" rx="3" fill="#0a1033" fill-opacity=".25"/>
+    <rect x="20" y="162" width="128" height="80" rx="10" fill="url(#tela)"/>
+    <rect x="20" y="252" width="60" height="26" rx="13" fill="#2f6bff"/>
+    <text class="f" x="84" y="356" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">AppMold</text>
+  </g>
+  <g class="m" font-size="11" fill="#ff8a95">
+    <path d="M770 132 l-16 -2" stroke="#ff8a95" stroke-width="1.5"/>
+    <text x="774" y="136">+24px</text>
+  </g>
+
+  <path d="M820 246 H892" stroke="#7fa4ff" stroke-width="3" fill="none" marker-end="url(#seta)"/>
+
+  <!-- 3. fix -->
+  <g transform="translate(916 96)">
+    <rect width="316" height="300" rx="16" fill="#111a44" stroke="#2a3a7a"/>
+    <text class="m" x="24" y="40" font-size="13" fill="#7fa4ff">header.css</text>
+    <g class="m" font-size="14">
+      <rect x="16" y="64" width="284" height="26" fill="#ff5f6d" fill-opacity=".15"/>
+      <text x="24" y="82" fill="#ff8a95">- width: 400px;</text>
+      <rect x="16" y="94" width="284" height="26" fill="#28c840" fill-opacity=".15"/>
+      <text x="24" y="112" fill="#6ee787">+ width: 100%;</text>
+      <rect x="16" y="124" width="284" height="26" fill="#28c840" fill-opacity=".15"/>
+      <text x="24" y="142" fill="#6ee787">+ padding-top:</text>
+      <text x="24" y="164" fill="#6ee787">    env(safe-area-inset-top);</text>
+    </g>
+    <text class="f" x="24" y="222" font-size="18" font-weight="800" fill="#ffffff">Capture again.</text>
+    <text class="f" x="24" y="250" font-size="15" fill="#ffffff" fill-opacity=".7">Same device, same route,</text>
+    <text class="f" x="24" y="272" font-size="15" fill="#ffffff" fill-opacity=".7">until it fits.</text>
+  </g>
+</svg>

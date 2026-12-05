@@ -1,6 +1,9 @@
 import { Menu, app } from 'electron'
 import { execFileSync } from 'node:child_process'
 import { join } from 'node:path'
+import { CATALOGO } from '../aparelhos/catalogo'
+import { PROTOCOLO, lerPedido, pedidoVazio } from '../comum/linha-comando'
+import { adicionarRecente } from '../comum/url'
 import { AppMold } from './appmold'
 
 /** Windows display scale (1.25 = 125%) read from the registry, before Chromium starts. */
@@ -39,22 +42,44 @@ if (!app.requestSingleInstanceLock()) {
   app.quit()
 } else {
   let appmold: AppMold | null = null
+  const ids = CATALOGO.map((a) => a.id)
 
-  app.on('second-instance', () => {
-    if (appmold?.win && !appmold.win.isDestroyed()) {
+  // appmold://open?url=... links. In dev the protocol points at electron.exe
+  // plus the app folder, so only the packaged app registers itself.
+  if (app.isPackaged) app.setAsDefaultProtocolClient(PROTOCOLO)
+
+  app.on('second-instance', (_e, argv) => {
+    if (!appmold?.win || appmold.win.isDestroyed()) return
+    const pedido = lerPedido(argv, ids)
+    if (pedidoVazio(pedido)) {
       appmold.win.show()
       appmold.win.focus()
+      return
     }
+    void appmold.aplicarPedido(pedido)
   })
 
   // No telemetry, no menu bar, no auto-updater.
   Menu.setApplicationMenu(null)
 
-  app.whenReady().then(() => {
+  app.whenReady().then(async () => {
+    const pedido = lerPedido(process.argv, ids)
     appmold = new AppMold(join(__dirname, '../preload/index.js'))
+    // The first launch applies the request before the window exists, so the
+    // phone opens directly on the right device, orientation and page.
+    if (pedido.aparelho) appmold.prefs.aparelhoId = pedido.aparelho
+    if (pedido.rotacao) appmold.prefs.rotacao = pedido.rotacao
+    if (pedido.url) {
+      appmold.prefs.ultimaUrl = pedido.url
+      appmold.prefs.recentes = adicionarRecente(appmold.prefs.recentes, pedido.url)
+    }
     appmold.criar()
     // Exposed for Playwright end-to-end tests only.
     ;(globalThis as Record<string, unknown>).__appmold = appmold
+    if (pedido.captura) {
+      const ok = await appmold.capturarPara(pedido.captura, pedido.espera)
+      if (pedido.sair) app.exit(ok ? 0 : 1)
+    }
   })
 
   app.on('window-all-closed', () => app.quit())

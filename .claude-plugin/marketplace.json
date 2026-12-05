@@ -1,0 +1,19 @@
+{
+  "name": "appmold",
+  "owner": {
+    "name": "MAGGZS",
+    "url": "https://github.com/MAGGZS"
+  },
+  "metadata": {
+    "description": "AppMold for Claude Code: see your front end on a real phone frame."
+  },
+  "plugins": [
+    {
+      "name": "appmold",
+      "source": "./plugin",
+      "description": "Opens your project in AppMold, a floating phone simulator, and captures the mobile screen so Claude can check and fix the layout.",
+      "category": "development",
+      "keywords": ["mobile", "responsive", "preview", "frontend", "simulator"]
+    }
+  ]
+}

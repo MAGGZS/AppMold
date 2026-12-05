@@ -1,7 +1,7 @@
 {
   "name": "appmold",
   "productName": "AppMold",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Simulador de celular para testar sites e apps web",
   "main": "out/main/index.js",
   "author": "MAGGZS",
@@ -45,6 +45,14 @@
       "package.json"
     ],
     "asar": true,
+    "protocols": [
+      {
+        "name": "AppMold",
+        "schemes": [
+          "appmold"
+        ]
+      }
+    ],
     "win": {
       "target": [
         "nsis",
